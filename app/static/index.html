@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCH AI</title><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <div class="login-card"><div class="brand-mark">A</div><h1>ARCH AI</h1><p class="muted">Рабочее пространство Architecture</p>
+    <form id="loginForm"><label>Логин<input name="username" required autocomplete="username"></label>
+    <label>Пароль<input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="primary">Войти</button><div id="loginError" class="error"></div></form>
+  </div>
+</div>
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark small">A</span><span>ARCH <b>AI</b></span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav active" data-view="dashboard">▦ <span>Обзор</span></button>
+    <button class="nav" data-view="projects">▣ <span>Мои проекты</span></button>
+    <button class="nav" data-view="personal">◷ <span>Личный AI-чат</span></button>
+    <button class="nav" data-view="knowledge">▤ <span>База знаний</span></button>
+    <div class="sidebar-bottom"><div class="user-mini"><div class="avatar" id="avatar">A</div><div><b id="userName"></b><small id="userRole"></small></div></div><button id="logout" class="logout">Выйти ↗</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">ARCHITECTURE / AI PLATFORM</span><h2 id="pageTitle">Обзор</h2></div><div class="top-right"><span class="status-dot"></span> Локальная система</div></header>
+    <section id="dashboardView" class="view">
+      <div class="welcome"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>Добро пожаловать в ARCH AI</h1><p>Ваше пространство для совместной работы и AI-инструментов.</p></div><button class="primary" id="newProjectTop">＋ Создать проект</button></div>
+      <div class="stats"><div class="stat"><span>МОИ ПРОЕКТЫ</span><strong id="projectCount">0</strong></div><div class="stat"><span>ФОРМАТ РАБОТЫ</span><strong>Team</strong></div><div class="stat"><span>AI ENGINE</span><strong>Ollama</strong></div></div>
+      <div class="section-head"><div><h3>Недавние проекты</h3><p>Проекты, к которым у вас есть доступ</p></div><button class="text-btn" data-view="projects">Все проекты →</button></div>
+      <div id="recentProjects" class="project-grid"></div>
+    </section>
+    <section id="projectsView" class="view hidden">
+      <div class="section-head"><div><h3>Мои проекты</h3><p>Создавайте рабочие пространства и приглашайте коллег</p></div><button class="primary" id="newProject">＋ Новый проект</button></div>
+      <div id="allProjects" class="project-grid"></div>
+    </section>
+    <section id="projectView" class="view hidden">
+      <button class="back-btn" id="backProjects">← Все проекты</button>
+      <div class="project-heading"><div><span class="eyebrow">PROJECT WORKSPACE</span><h1 id="projectName"></h1><p id="projectDescription"></p></div><span class="role-pill" id="projectRole"></span></div>
+      <div class="tabs"><button class="tab active" data-tab="chat">AI-чат проекта</button><button class="tab" data-tab="files">Общие файлы</button><button class="tab" data-tab="team">Участники</button></div>
+      <div id="projectChatTab" class="tab-content"><div class="chat-panel"><div id="projectMessages" class="messages"></div><form id="projectChatForm" class="composer"><textarea name="content" placeholder="Напишите сообщение AI-команде проекта..." required></textarea><button class="primary">Отправить ↑</button></form><div class="hint">Ответы генерируются локальной моделью Ollama. История чата общая для участников проекта.</div></div></div>
+      <div id="projectFilesTab" class="tab-content hidden"><div class="upload-row"><div><h3>Общие файлы проекта</h3><p>Документы доступны всем участникам проекта.</p></div><label class="upload-button">＋ Загрузить файл<input type="file" id="fileInput" hidden></label></div><div id="fileList" class="file-list"></div></div>
+      <div id="projectTeamTab" class="tab-content hidden"><div class="upload-row"><div><h3>Команда проекта</h3><p>Добавляйте сотрудников по их логину.</p></div><form id="addMemberForm" class="inline-form"><input name="username" placeholder="Логин сотрудника" required><button class="primary">Добавить</button></form></div><div id="memberList" class="member-list"></div><div id="memberMessage" class="hint"></div></div>
+    </section>
+    <section id="personalView" class="view hidden"><div class="section-head"><div><h3>Личный AI-чат</h3><p>Личная история диалогов, недоступная другим участникам</p></div></div><div class="chat-panel personal-panel"><div id="personalMessages" class="messages"></div><form id="personalChatForm" class="composer"><textarea name="content" placeholder="Спросите что-нибудь у ARCH AI..." required></textarea><button class="primary">Отправить ↑</button></form></div></section>
+    <section id="knowledgeView" class="view hidden">
+      <div class="section-head"><div><h3>Корпоративная база знаний</h3><p>Проверенные документы и знания ARCH. Публикация выполняется вручную.</p></div></div>
+      <div class="kb-status" id="kbStatus">Загрузка состояния базы знаний…</div>
+      <div id="kbAdmin" class="kb-admin hidden">
+        <div class="kb-card"><h3>Добавить документ</h3><p>PDF, DOCX, XLSX, TXT или Markdown. Лимит — до 50 МБ.</p><form id="kbUploadForm"><input type="file" name="file" id="kbFile" accept=".pdf,.docx,.xlsx,.txt,.md,.markdown" required><button class="primary">Загрузить и импортировать</button></form></div>
+        <div class="kb-card"><h3>Обработка документов</h3><p>После импорта запустите извлечение утверждений и Quality Gate.</p><button class="primary" id="kbProcess">Обработать ожидающие документы</button><div id="kbJobs" class="kb-list"></div></div>
+        <div class="kb-card"><h3>Ожидают проверки / публикации</h3><div id="kbStaging" class="kb-list"></div></div>
+      </div>
+      <div class="kb-card"><h3>Опубликованные знания</h3><div id="kbPublished" class="kb-list"></div></div>
+    </section>
+    <section id="adminView" class="view hidden"><div class="section-head"><div><h3>Управление сотрудниками</h3><p>Создание учётных записей доступно администратору.</p></div></div><form id="createUserForm" class="admin-form"><input name="username" placeholder="Логин" required><input name="display_name" placeholder="Имя сотрудника" required><input name="password" type="password" placeholder="Временный пароль (от 8 символов)" required><button class="primary">Создать аккаунт</button></form><div id="adminMessage" class="hint"></div></section>
+  </main>
+</div>
+<div id="modal" class="modal hidden"><form id="projectForm" class="modal-card"><button type="button" class="close" id="closeModal">×</button><span class="eyebrow">NEW WORKSPACE</span><h2>Создать проект</h2><label>Название проекта<input name="name" placeholder="Например, KAZGOR AI" required minlength="2"></label><label>Описание<textarea name="description" placeholder="Краткое описание проекта"></textarea></label><button class="primary">Создать проект</button></form></div>
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body></html>

@@ -1,0 +1,33 @@
+# ARCH Learning Agent v0.1 - конфигурация. Отсутствующие ключи берутся из значений по умолчанию (app/config.py).
+[api]
+host = "127.0.0.1"
+port = 8788  # internal setting; ARCH AI owns the only HTTP listener
+
+[paths]
+backups = "../backups"          # D:\ARCH_AI_PLATFORM\backups
+
+[llm]
+ollama_url = "http://127.0.0.1:11434"
+model = "qwen2.5:14b"
+embedding_model = "bge-m3"
+embedding_dim = 1024            # bge-m3; при смене модели нужна НОВАЯ коллекция Qdrant
+timeout_sec = 300
+
+[qdrant]
+# Отдельный инстанс/порт, чтобы не пересекаться с Qdrant от BIMhub и KAZGOR (обычно 6333).
+url = "http://127.0.0.1:6335"
+collection = "arch_learning_v01"
+
+[rights]
+chatgpt_allow_publish = true
+local_allow_publish = true
+
+[publication]
+# manual: знания, прошедшие Quality Gate, ждут ручной публикации (POST /api/v1/knowledge/{id}/publish)
+# auto:   публикуются автоматически после Quality Gate. Включать после нескольких прогонов на реальных данных.
+mode = "manual"
+
+[scheduler]
+enabled = false  # v0.1 integration: manual processing only
+nightly_start = "02:00"
+tick_sec = 30
