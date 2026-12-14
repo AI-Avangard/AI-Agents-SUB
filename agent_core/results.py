@@ -101,6 +101,84 @@ def is_security_echo(warning: str) -> bool:
 def drop_security_echo(warnings: list[Any]) -> list[str]:
     return [str(w) for w in warnings or [] if not is_security_echo(str(w))]
 
+
+_WORD = re.compile(r"[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_.]*")
+
+
+def _stem(word: str) -> str:
+    """Грубая основа слова: без конечных гласных, первые 4 буквы («методах», «методы» → «мето»)."""
+    word = word.lower().strip(".")
+    base = word.rstrip("аеёиоуыэюяйь")
+    return (base if len(base) >= 3 else word)[:4]
+
+
+# Слова, которые не отличают одно замечание от другого: служебные и общие обороты модели
+_STOP_WORDS = (
+    "в во и а но на по к ко с со о об от до из за для при не ни что чтобы как их его её это эти этот также так "
+    "некоторые который могут может можно привести приводит быть есть иметь имеют имеет необходимо нужно следует "
+    "рекомендуется добавить the a an and or of in to for is are be may can some that"
+)
+_STOP_STEMS = {_stem(w) for w in _STOP_WORDS.split()}
+
+
+def _identifiers(text: str) -> set[str]:
+    """Имена из кода и латиница (классы, функции, файлы, библиотеки) — по ним различаются замечания
+    о разных местах. В русском тексте модели латиницей пишутся почти только такие имена."""
+    return {w.lower().strip(".") for w in _WORD.findall(text)
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", w) and _stem(w) not in _STOP_STEMS}
+
+
+def _stems(text: str) -> set[str]:
+    return {stem for stem in (_stem(w) for w in _WORD.findall(text)) if len(stem) > 1 and stem not in _STOP_STEMS}
+
+
+def _covers(big: str, small: str) -> bool:
+    """big говорит то же, что small (и, возможно, больше): почти все значимые слова small есть в big,
+    и small не называет мест в коде, которых нет в big."""
+    small_stems, big_stems = _stems(small), _stems(big)
+    if len(small_stems) < 3:
+        return small.strip().lower() == big.strip().lower()
+    if not _identifiers(small) <= _identifiers(big):
+        return False
+    return len(small_stems & big_stems) / len(small_stems) >= 0.8
+
+
+def collapse_similar(warnings: Iterable[Any], limit: int | None = None) -> list[str]:
+    """Объединяет почти одинаковые предупреждения (их дают части одной области кода) и ограничивает их число.
+
+    Из похожих остаётся самое полное, на месте первого из них. Замечания о разных местах кода
+    (разные имена классов, функций, файлов) не склеиваются. Сверх limit — одна строка «ещё N».
+    """
+    kept: list[str] = []
+    for raw in warnings or []:
+        text = str(raw).strip()
+        if not text:
+            continue
+        for index, existing in enumerate(kept):
+            if _covers(existing, text):
+                break
+            if _covers(text, existing):
+                kept[index] = text
+                break
+        else:
+            kept.append(text)
+    # Замечание, занявшее место более короткого, может покрывать и другие оставленные — убираем их
+    changed = True
+    while changed:
+        changed = False
+        for i, big in enumerate(kept):
+            for j, small in enumerate(kept):
+                if i != j and _covers(big, small):
+                    del kept[j]
+                    changed = True
+                    break
+            if changed:
+                break
+    if limit is not None and len(kept) > limit:
+        hidden = len(kept) - limit
+        kept = kept[:limit] + [f"…и ещё {hidden} предупреждений модели по частям области (см. выводы частей)"]
+    return kept
+
 # Детектор только помечает подозрительные места для отчёта; защита держится на fence() и SECURITY_PREAMBLE.
 # Шаблоны требуют «командной» формы (глагол + чьи-то/прежние инструкции), чтобы не ловить обычный код
 # вроде «ignore errors», «.gitignore rules» или «новые правила валидации».

@@ -17,8 +17,8 @@ from typing import Any, Callable
 from agent_core.devteam import DevTeamConflict, DevTeamNotConfigured, DevTeamUnavailable, run_tag
 from agent_core.llm import LLMBadResponse, LLMTimeout, LLMUnavailable
 from agent_core.registry import AgentPassport
-from agent_core.results import (SECURITY_PREAMBLE, RESULT_SCHEMA, detect_injection, drop_security_echo, evidence,
-                                fence, make_result)
+from agent_core.results import (SECURITY_PREAMBLE, RESULT_SCHEMA, collapse_similar, detect_injection,
+                                drop_security_echo, evidence, fence, make_result)
 from agent_core.schema import validate
 from agent_core.tools import ToolContext
 from agent_core.util import truncate
@@ -542,6 +542,7 @@ class CodeLLMExecutor(_WorkspaceExecutor, LLMAgentExecutor):
             parts.append("в области нет текстовых файлов")
         return "\n".join(parts), injections
 
+    MODEL_WARNINGS_LIMIT = 12  # замечаний модели в результате этапа после объединения похожих; системные — все
     BAD_ANSWER_ATTEMPTS = 2  # некорректный ответ (не JSON, зацикливание): один повтор, затем часть пропускается
     TRANSIENT_RETRIES = 3  # сбой Ollama (HTTP 5xx, нет связи, тайм-аут): повторы этой же части с паузой
 
@@ -594,7 +595,8 @@ class CodeLLMExecutor(_WorkspaceExecutor, LLMAgentExecutor):
         schema = job.agent.output_schema or self.default_schema
         partials: list[dict[str, Any]] = []
         items: list[dict[str, Any]] = []
-        warnings: list[str] = []
+        warnings: list[str] = []  # системные: покрытие, сбои частей, инъекции — не склеиваются и не урезаются
+        model_warnings: list[str] = []  # замечания модели по частям — похожие объединяются
         files_read: list[str] = []
         injections: list[str] = []
         skip, remaining, in_scope, attempted = 0, 0, 0, 0
@@ -628,7 +630,9 @@ class CodeLLMExecutor(_WorkspaceExecutor, LLMAgentExecutor):
                 data, meta, part_warnings = outcome
                 model = meta.get("model", model)
                 partials.append(data)
-                warnings += part_warnings
+                own, system = split_model_warnings(data, part_warnings)
+                model_warnings += own
+                warnings += system
                 files_read += [d.get("path", d["name"]) for d in documents]
                 items.append(evidence("model_claim", job.agent.agent_id,
                                       f"Выводы модели {model} по части {attempted} области «{scope}» "
@@ -647,7 +651,9 @@ class CodeLLMExecutor(_WorkspaceExecutor, LLMAgentExecutor):
                             "их код не разобран: " + "; ".join(failed_parts)[:1500])
         if len(partials) > 1:
             data, meta, merge_warnings = self._merge(job, schema, scope, partials, budget)
-            warnings += merge_warnings
+            own, system = split_model_warnings(data, merge_warnings)
+            model_warnings = own + model_warnings  # сводка модели — первой, она уже объединяла части
+            warnings += system
             if meta is not None:
                 items.append(evidence("model_claim", job.agent.agent_id,
                                       f"Сводка модели {meta.get('model', model)} по {len(partials)} частям области "
@@ -662,12 +668,21 @@ class CodeLLMExecutor(_WorkspaceExecutor, LLMAgentExecutor):
         if injections:
             warnings.append("В коде есть текст, похожий на инструкции для модели; он обработан как данные.")
         files_read = list(dict.fromkeys(files_read))
+        warnings = collapse_similar(model_warnings, limit=self.MODEL_WARNINGS_LIMIT) + warnings
+        if isinstance(data.get("warnings"), list):
+            data["warnings"] = collapse_similar(data["warnings"])
         data = {**data, "scope": scope, "files_read": files_read, "files_in_scope": in_scope,
                 "files_not_read": remaining, "parts": len(partials), "parts_failed": len(failed_parts)}
         result = make_result(job.task["id"], job.agent.agent_id, "completed", data.get("summary", ""),
                              subtask_id=job.subtask["id"] if job.subtask else None, data=data,
                              evidence_items=items, warnings=list(dict.fromkeys(warnings)))
         return StepResult("completed", result)
+
+
+def split_model_warnings(data: dict[str, Any], warnings: list[str]) -> tuple[list[str], list[str]]:
+    """Делит предупреждения ответа на замечания самой модели (поле warnings её ответа) и системные."""
+    own = [str(w) for w in data.get("warnings") or []]
+    return own, [w for w in warnings if w not in own]
 
 
 def merge_partials(schema: dict[str, Any], partials: list[dict[str, Any]]) -> dict[str, Any]:
