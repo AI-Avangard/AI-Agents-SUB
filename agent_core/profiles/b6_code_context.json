@@ -1,0 +1,24 @@
+{
+  "agent_id": "code_context",
+  "name": "Code Context Agent",
+  "role": "code_context",
+  "group": "B",
+  "description": "Собирает фактические сведения о коде проекта: структура, языки, файлы тестов, TODO/FIXME и текст ключевых файлов. Только чтение, без модели; секреты и служебные папки пропускает. Доступен, если администратор привязал к проекту папку кода.",
+  "executor": "code_context",
+  "tools": [
+    "read_code_tree",
+    "read_code_files"
+  ],
+  "permissions": [
+    "code:read"
+  ],
+  "capabilities": [
+    "code_reading",
+    "project_overview"
+  ],
+  "planner_visible": true,
+  "timeout": 300,
+  "max_retries": 1,
+  "max_concurrent": 2,
+  "version": "0.1.0"
+}

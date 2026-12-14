@@ -1,0 +1,13 @@
+{
+  "agent_id": "dispatcher",
+  "name": "Dispatcher Agent",
+  "role": "dispatching",
+  "group": "A",
+  "description": "Выбирает для подзадачи включённого, доступного и разрешённого агента с подходящей ролью; учитывает права автора задачи и загрузку агентов.",
+  "executor": "core",
+  "core": true,
+  "dispatchable": false,
+  "timeout": 60,
+  "max_retries": 0,
+  "version": "0.1.0"
+}

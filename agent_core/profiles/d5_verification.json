@@ -1,0 +1,18 @@
+{
+  "agent_id": "verification_agent",
+  "name": "Verification Agent",
+  "role": "verification",
+  "group": "D",
+  "description": "Независимо проверяет результат по фактическим доказательствам: статусы этапов, структура результатов, журнал инструментов и модели, целостность артефактов. Формирует итоговый отчёт задачи.",
+  "executor": "verification",
+  "tools": [
+    "create_report"
+  ],
+  "permissions": [
+    "artifacts:write"
+  ],
+  "dispatchable": false,
+  "timeout": 300,
+  "max_retries": 1,
+  "version": "0.1.0"
+}

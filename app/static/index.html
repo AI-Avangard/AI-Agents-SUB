@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARCH AI</title><link rel="stylesheet" href="/static/style.css">
+<title>ARCH AI</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/agents.css">
 </head>
 <body>
 <div id="login" class="login-wrap">
@@ -20,6 +20,7 @@
     <button class="nav" data-view="projects">▣ <span>Мои проекты</span></button>
     <button class="nav" data-view="personal">◷ <span>Личный AI-чат</span></button>
     <button class="nav" data-view="knowledge">▤ <span>База знаний</span></button>
+    <button class="nav" data-view="agents">◎ <span>Агенты</span></button>
     <div class="sidebar-bottom"><div class="user-mini"><div class="avatar" id="avatar">A</div><div><b id="userName"></b><small id="userRole"></small></div></div><button id="logout" class="logout">Выйти ↗</button></div>
   </aside>
   <main class="main">
@@ -37,6 +38,16 @@
     <section id="projectView" class="view hidden">
       <button class="back-btn" id="backProjects">← Все проекты</button>
       <div class="project-heading"><div><span class="eyebrow">PROJECT WORKSPACE</span><h1 id="projectName"></h1><p id="projectDescription"></p></div><span class="role-pill" id="projectRole"></span></div>
+      <section class="dev-team-panel" id="devTeamPanel">
+        <div class="dev-team-top">
+          <div>
+            <strong>ARCH AI DEV TEAM</strong>
+            <span id="devTeamState" class="dev-team-state">Проверка соединения...</span>
+          </div>
+          <button type="button" class="dev-team-refresh" id="devTeamRefresh">Обновить статус</button>
+        </div>
+        <p id="devTeamInfo">Здесь отображается статус соединения с DEV TEAM.</p>
+      </section>
       <div class="tabs"><button class="tab active" data-tab="chat">AI-чат проекта</button><button class="tab" data-tab="files">Общие файлы</button><button class="tab" data-tab="team">Участники</button></div>
       <div id="projectChatTab" class="tab-content"><div class="chat-panel"><div id="projectMessages" class="messages"></div><form id="projectChatForm" class="composer"><textarea name="content" placeholder="Напишите сообщение AI-команде проекта..." required></textarea><button class="primary">Отправить ↑</button></form><div class="hint">Ответы генерируются локальной моделью Ollama. История чата общая для участников проекта.</div></div></div>
       <div id="projectFilesTab" class="tab-content hidden"><div class="upload-row"><div><h3>Общие файлы проекта</h3><p>Документы доступны всем участникам проекта.</p></div><label class="upload-button">＋ Загрузить файл<input type="file" id="fileInput" hidden></label></div><div id="fileList" class="file-list"></div></div>
@@ -53,10 +64,31 @@
       </div>
       <div class="kb-card"><h3>Опубликованные знания</h3><div id="kbPublished" class="kb-list"></div></div>
     </section>
+    <section id="agentsView" class="view hidden">
+      <div class="section-head"><div><h3>Agent Control Center</h3><p>Поставьте задачу: ARCH проанализирует её, составит план, назначит агентов, проверит результат по доказательствам и передаст рискованные шаги вам на подтверждение.</p></div></div>
+      <div class="ac-status" id="acStatus">Загрузка состояния Agent Core…</div>
+      <div class="tabs ac-tabs"><button class="ac-tab active" data-actab="tasks">Задачи</button><button class="ac-tab" data-actab="agents">Агенты</button><button class="ac-tab" data-actab="approvals">Подтверждения <span id="acApprovalCount" class="ac-badge hidden">0</span></button></div>
+      <div id="acTasksTab"><div class="ac-grid">
+        <div class="ac-left">
+          <form id="acTaskForm" class="kb-card ac-new"><h3>Новая задача</h3>
+            <label>Проект<select name="project_id" id="acProject" required></select></label>
+            <label>Что нужно сделать<textarea name="request" required minlength="10" maxlength="8000" placeholder="Например: Проанализируй проект и подготовь план работ"></textarea></label>
+            <div class="ac-row"><label>Приоритет<select name="priority"><option value="3">Высокий</option><option value="5" selected>Обычный</option><option value="7">Низкий</option></select></label><button class="primary">Поставить задачу</button></div>
+            <div id="acDevTeam" class="ac-devteam"></div>
+          </form>
+          <div class="ac-list-head"><h3>Задачи</h3><select id="acFilter"><option value="">Все проекты</option></select></div>
+          <div id="acTaskList" class="ac-task-list"></div>
+        </div>
+        <div class="ac-right" id="acTaskDetail"><div class="kb-card"><p class="muted">Выберите задачу, чтобы увидеть анализ, план, ход выполнения, подтверждения и отчёты.</p></div></div>
+      </div></div>
+      <div id="acAgentsTab" class="hidden"><div id="acAgents"></div></div>
+      <div id="acApprovalsTab" class="hidden"><div id="acApprovals" class="kb-list"></div></div>
+    </section>
     <section id="adminView" class="view hidden"><div class="section-head"><div><h3>Управление сотрудниками</h3><p>Создание учётных записей доступно администратору.</p></div></div><form id="createUserForm" class="admin-form"><input name="username" placeholder="Логин" required><input name="display_name" placeholder="Имя сотрудника" required><input name="password" type="password" placeholder="Временный пароль (от 8 символов)" required><button class="primary">Создать аккаунт</button></form><div id="adminMessage" class="hint"></div></section>
   </main>
 </div>
 <div id="modal" class="modal hidden"><form id="projectForm" class="modal-card"><button type="button" class="close" id="closeModal">×</button><span class="eyebrow">NEW WORKSPACE</span><h2>Создать проект</h2><label>Название проекта<input name="name" placeholder="Например, KAZGOR AI" required minlength="2"></label><label>Описание<textarea name="description" placeholder="Краткое описание проекта"></textarea></label><button class="primary">Создать проект</button></form></div>
 <div id="toast" class="toast"></div>
 <script src="/static/app.js"></script>
+<script src="/static/agents.js"></script>
 </body></html>

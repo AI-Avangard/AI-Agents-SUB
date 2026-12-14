@@ -1,0 +1,13 @@
+{
+  "agent_id": "orchestrator",
+  "name": "Orchestrator Agent",
+  "role": "orchestration",
+  "group": "A",
+  "description": "Управляет жизненным циклом задачи: запускает анализ и планирование, передаёт подзадачи агентам, собирает результаты, запускает проверку. Сам работу подзадач не выполняет.",
+  "executor": "core",
+  "core": true,
+  "dispatchable": false,
+  "timeout": 60,
+  "max_retries": 0,
+  "version": "0.1.0"
+}

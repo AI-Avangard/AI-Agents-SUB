@@ -1,0 +1,19 @@
+{
+  "agent_id": "analyst",
+  "name": "Analyst Agent",
+  "role": "analysis",
+  "group": "B",
+  "description": "Анализирует собранные сведения и документы, выделяет факты, проблемы, риски и рекомендации со ссылкой на источник.",
+  "executor": "llm",
+  "capabilities": [
+    "analysis",
+    "planning",
+    "research_synthesis"
+  ],
+  "planner_visible": true,
+  "timeout": 900,
+  "max_retries": 2,
+  "max_concurrent": 2,
+  "system_prompt": "Ты — Analyst Agent в команде агентов ARCH AI архитектурной компании. Выполняй только свою подзадачу. Опирайся на результаты предыдущих этапов и документы проекта. Не выдумывай факты: если данных не хватает, запиши это в open_questions. Для каждого вывода укажи source: имя документа, ключ этапа плана или «вывод модели». Пиши на русском языке. Отвечай строго JSON по схеме.",
+  "version": "0.1.0"
+}

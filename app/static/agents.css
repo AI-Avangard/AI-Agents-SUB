@@ -1,0 +1,74 @@
+/* ARCH Agent Control Center v0.1 — стили раздела «Агенты» (переменные из style.css) */
+.ac-status{padding:12px 16px;background:#edf6f1;border:1px solid #d5eadf;border-radius:10px;margin:0 0 14px;color:#2f4a3c;font-size:12.5px;line-height:1.7}
+.ac-status.warn{background:#fbf3e6;border-color:#efdcb8;color:#6b4e18}
+.ac-err{color:#a33}
+.ac-tabs{margin:8px 0 18px}
+.ac-tab{background:none;padding:12px 2px;color:#8a949f;font-size:13px;border-bottom:2px solid transparent}
+.ac-tab.active{color:var(--accent);border-color:var(--accent);font-weight:700}
+.ac-badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:#c4572a;color:#fff;font-size:10px;margin-left:4px}
+.ac-grid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.ac-new label{display:block;font-size:12px;font-weight:600;color:#47515e;margin:10px 0}
+.ac-new select,.ac-new textarea,.ac-list-head select,#acDtSelect{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:13px}
+.ac-new textarea{min-height:96px;resize:vertical}
+.ac-new .ac-row{align-items:flex-end}
+.ac-new .ac-row label{flex:1;margin:0}
+.ac-devteam{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.6}
+.ac-devteam #acDtSelect{width:auto;max-width:100%}
+.ac-small{padding:8px 12px;font-size:12px}
+.ac-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ac-list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 10px}
+.ac-list-head h3{font:700 15px Manrope;margin:0}
+.ac-list-head select{width:auto;margin:0}
+.ac-task-list{display:grid;gap:8px;max-height:62vh;overflow:auto;padding-right:2px}
+.ac-task{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;text-align:left;display:block;width:100%}
+.ac-task:hover{border-color:#b8c5d0}
+.ac-task.active{border-color:var(--accent);box-shadow:0 0 0 2px #24385314}
+.ac-task b{display:block;font-size:13px;margin:6px 0 4px;line-height:1.4}
+.ac-task small{color:var(--muted);font-size:11px}
+.ac-task-top{display:flex;gap:6px;flex-wrap:wrap}
+.ac-pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.ac-pill.ok{background:#e3f4ea;color:#1f7a4b}.ac-pill.run{background:#e5eef8;color:#2a5d8f}
+.ac-pill.wait{background:#fbf0dc;color:#8a5a10}.ac-pill.bad{background:#f8e5e3;color:#a33a2c}
+.ac-pill.idle{background:#eef0f3;color:#68727e}
+.ac-right{min-width:0}
+.ac-head h2{font:800 19px Manrope;margin:6px 0}
+.ac-head small{color:var(--muted);font-size:11.5px}
+.ac-head-right{display:flex;gap:8px;align-items:center}
+.ac-head-right button{font-size:12px;padding:8px 12px}
+.ac-request{white-space:pre-wrap;background:#f7f8fa;border-radius:9px;padding:12px;font-size:13px;line-height:1.55;margin:14px 0 0}
+.ac-error{margin-top:12px;padding:10px 12px;background:#fbeceb;border-radius:9px;color:#8a2e24;font-size:12.5px;white-space:pre-wrap}
+.ac-summary{margin-top:12px;padding:10px 12px;background:#edf6f1;border-radius:9px;color:#24553b;font-size:13px}
+.ac-pending{border-color:#efd39b;background:#fffbf3}
+.ac-approval{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:#fff;font-size:13px}
+.ac-approval ol{margin:8px 0;padding-left:20px}
+.ac-approval small{color:var(--muted)}
+.ac-approval p{margin:8px 0}
+.ac-table-wrap{overflow:auto}
+.ac-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ac-table th{text-align:left;color:#8a949f;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line)}
+.ac-table td{vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line);line-height:1.5}
+.ac-table td small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.ac-evs{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.ac-ev{font-size:10px;padding:2px 7px;border-radius:6px;background:#eef0f3;color:#55606c}
+.ac-ev.model_claim{background:#fbf0dc;color:#8a5a10}.ac-ev.tool_result{background:#e3f4ea;color:#1f7a4b}
+.ac-ev.independent_check{background:#e5eef8;color:#2a5d8f}.ac-ev.action{background:#efe8f7;color:#5d3f8a}
+.ac-warn{color:#8a5a10;font-size:11.5px;margin-top:4px}
+.ac-checks{list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9}
+.ac-art{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.ac-art small{color:var(--muted)}
+.ac-preview{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:9px;padding:14px;font-size:12px;line-height:1.55;max-height:480px;overflow:auto;margin-top:12px}
+.ac-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ac-log{list-style:none;padding:0;margin:0;font-size:12px;line-height:1.55;max-height:340px;overflow:auto}
+.ac-log li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.ac-log small{color:var(--muted)}
+.ac-log .lvl-warning{color:#8a5a10}.ac-log .lvl-error,.ac-log .lvl-security{color:#a33a2c}
+.ac-group{font:700 14px Manrope;margin:18px 0 10px}
+.ac-agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.ac-agent{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:12.5px;display:flex;flex-direction:column;gap:6px}
+.ac-agent.off{opacity:.6}
+.ac-agent p{margin:4px 0;color:#4d5966;line-height:1.5}
+.ac-agent small{color:var(--muted);font-size:11px}
+.ac-tools{display:flex;gap:4px;flex-wrap:wrap}
+.ac-tools span{font:11px ui-monospace,Consolas,monospace;background:#f1f3f6;border-radius:5px;padding:2px 6px;color:#46515e}
+.ac-link{font-size:11.5px;color:var(--accent2)}
+@media(max-width:1100px){.ac-grid,.ac-two{grid-template-columns:1fr}}

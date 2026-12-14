@@ -1,0 +1,27 @@
+{
+  "agent_id": "test_runner",
+  "name": "Test Runner Agent",
+  "role": "test_execution",
+  "group": "D",
+  "description": "Запускает существующие автотесты проекта командой, заданной администратором (по умолчанию unittest), и сохраняет журнал запуска: сколько тестов прошло и упало, какие именно. Без модели; команду не выбирает и код не меняет. Только для владельца проекта.",
+  "executor": "test_runner",
+  "tools": [
+    "run_tests",
+    "create_report"
+  ],
+  "permissions": [
+    "tests:run",
+    "artifacts:write"
+  ],
+  "capabilities": [
+    "test_execution"
+  ],
+  "planner_visible": true,
+  "allowed_project_roles": [
+    "owner"
+  ],
+  "timeout": 1900,
+  "max_retries": 0,
+  "max_concurrent": 1,
+  "version": "0.1.0"
+}

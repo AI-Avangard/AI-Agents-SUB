@@ -4,3 +4,14 @@
 @media(max-width:800px){.sidebar{width:68px;padding:20px 10px}.brand{margin:0 7px 35px}.brand>span:last-child,.nav span,.nav-label,.user-mini>div:last-child,.logout{display:none}.nav{justify-content:center}.sidebar-bottom{padding-left:6px}.main{margin-left:68px;padding:0 18px 40px}.welcome{padding:25px;align-items:flex-start;gap:18px;flex-direction:column}.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:17px}.admin-form{flex-direction:column;align-items:stretch}.inline-form input{width:140px}}
 
 .kb-status{padding:14px 16px;background:#edf2f6;border:1px solid var(--line);border-radius:10px;margin:18px 0;color:#47515e;font-size:13px}.kb-admin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}.kb-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;min-width:0}.kb-card h3{margin:0 0 7px;font:700 16px Manrope}.kb-card>p{color:var(--muted);font-size:13px;margin:0 0 15px}.kb-card form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.kb-card input[type=file]{max-width:100%;font-size:13px}.kb-list{display:grid;gap:10px;margin-top:14px}.kb-item,.kb-row{padding:13px;border:1px solid var(--line);border-radius:9px;background:#fff}.kb-item p{margin:7px 0;color:#4d5966;font-size:13px;white-space:pre-wrap}.kb-item small,.kb-row small{display:block;color:var(--muted);font-size:11px;margin-top:6px}.kb-row{display:flex;gap:10px;justify-content:space-between;align-items:center;font-size:13px;flex-wrap:wrap}.kb-actions{display:flex;gap:8px;margin-top:10px}.kb-actions button{font-size:12px;padding:8px 11px}.kb-reject{background:#f6eeee;color:#8a3030;border-radius:8px;padding:8px 11px}@media(max-width:850px){.kb-admin{grid-template-columns:1fr}}
+
+.dev-team-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px 20px;margin:18px 0}
+.dev-team-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dev-team-top strong{display:block;font:700 13px Manrope;color:var(--ink)}
+.dev-team-state{display:inline-block;margin-top:6px;font-size:11px;color:#8a6b27}
+.dev-team-state.ready{color:#21845b}
+.dev-team-state.unavailable{color:#b54747}
+.dev-team-panel p{font-size:12px;color:var(--muted);margin:9px 0 0}
+.dev-team-refresh{background:var(--soft);color:var(--accent);padding:9px 12px;border-radius:8px;font-size:11px;font-weight:600}
+.dev-team-refresh:hover{background:#e1e9f0}
+@media(max-width:600px){.dev-team-top{align-items:flex-start;flex-direction:column}}

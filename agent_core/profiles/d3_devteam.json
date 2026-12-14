@@ -1,0 +1,36 @@
+{
+  "agent_id": "devteam_pipeline",
+  "name": "DEV TEAM: Developer → QA → Reviewer",
+  "role": "development",
+  "group": "D",
+  "description": "Передаёт задачу на изменение кода в ARCH AI DEV TEAM (Developer создаёт patch, QA тестирует в Docker, Reviewer проверяет независимо). Patch применяется только после подтверждения владельцем проекта в ARCH.",
+  "executor": "devteam",
+  "tools": [
+    "devteam_status",
+    "devteam_submit_run",
+    "devteam_get_run",
+    "devteam_get_report",
+    "devteam_approve_patch",
+    "devteam_reject_patch",
+    "create_report"
+  ],
+  "permissions": [
+    "devteam:read",
+    "devteam:submit",
+    "devteam:approve",
+    "artifacts:write"
+  ],
+  "capabilities": [
+    "code_change",
+    "testing",
+    "code_review"
+  ],
+  "planner_visible": true,
+  "allowed_project_roles": [
+    "owner"
+  ],
+  "timeout": 7200,
+  "max_retries": 1,
+  "max_concurrent": 1,
+  "version": "0.1.0"
+}

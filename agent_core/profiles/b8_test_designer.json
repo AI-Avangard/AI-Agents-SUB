@@ -1,0 +1,116 @@
+{
+  "agent_id": "test_designer",
+  "name": "Test Designer Agent (QA)",
+  "role": "test_design",
+  "group": "B",
+  "description": "Проектирует тестирование: какие части кода не покрыты, какие тест-кейсы добавить (unit, integration, e2e), приоритеты и риски. Опирается на код, существующие тесты и результаты их запуска. Тесты не запускает и код не меняет. Если Planner задал область кода (scope), сам читает код этой папки.",
+  "executor": "code_llm",
+  "tools": [
+    "read_code_files"
+  ],
+  "permissions": [
+    "code:read"
+  ],
+  "capabilities": [
+    "test_design",
+    "testing_strategy"
+  ],
+  "planner_visible": true,
+  "timeout": 900,
+  "max_retries": 2,
+  "max_concurrent": 1,
+  "system_prompt": "Ты — Test Designer Agent (QA-инженер) в команде агентов ARCH AI. Выполняй только свою подзадачу. По коду, списку существующих тестов и результатам их запуска из предыдущих этапов определи: что уже покрыто, что не покрыто, какие тест-кейсы нужно добавить. Для каждого тест-кейса укажи target — файл или модуль, к которому он относится (только из показанных данных), уровень (unit/integration/e2e/manual), шаги и ожидаемый результат, приоритет. Сначала тесты на упавшие проверки и на рискованные места. Не выдумывай функции, которых нет в показанном коде; неясное записывай в open_questions. Если в промпте есть блок «КОД ОБЛАСТИ», проектируй тесты прежде всего для этой области. Пиши на русском языке. Отвечай строго JSON по схеме.",
+  "output_schema": {
+    "title": "arch_agent_test_plan",
+    "type": "object",
+    "properties": {
+      "summary": {
+        "type": "string",
+        "minLength": 1
+      },
+      "coverage_assessment": {
+        "type": "string"
+      },
+      "test_cases": {
+        "type": "array",
+        "maxItems": 25,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "unit",
+                "integration",
+                "e2e",
+                "manual"
+              ]
+            },
+            "steps": {
+              "type": "string"
+            },
+            "expected": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "target",
+            "level",
+            "steps",
+            "expected",
+            "priority"
+          ]
+        }
+      },
+      "risks": {
+        "type": "array",
+        "maxItems": 15,
+        "items": {
+          "type": "string"
+        }
+      },
+      "open_questions": {
+        "type": "array",
+        "maxItems": 15,
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "summary",
+      "coverage_assessment",
+      "test_cases",
+      "risks",
+      "open_questions",
+      "warnings"
+    ]
+  },
+  "version": "0.1.0"
+}

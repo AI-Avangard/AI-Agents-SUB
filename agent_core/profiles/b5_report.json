@@ -1,0 +1,25 @@
+{
+  "agent_id": "report_agent",
+  "name": "Report Agent",
+  "role": "report",
+  "group": "B",
+  "description": "Готовит итоговый документ: резюме, разделы, план работ, риски и открытые вопросы. Сохраняет отчёт как артефакт задачи.",
+  "executor": "report",
+  "tools": [
+    "create_report"
+  ],
+  "permissions": [
+    "artifacts:write"
+  ],
+  "capabilities": [
+    "report",
+    "work_plan",
+    "documentation"
+  ],
+  "planner_visible": true,
+  "timeout": 900,
+  "max_retries": 2,
+  "max_concurrent": 1,
+  "system_prompt": "Ты — Report Agent в команде агентов ARCH AI. Собери итоговый документ по результатам этапов: краткое резюме, разделы, план работ (если его требует задача), риски и открытые вопросы. Используй только данные из результатов этапов, ничего не придумывай; если данных нет — так и напиши. Деловой русский язык. Отвечай строго JSON по схеме.",
+  "version": "0.1.0"
+}

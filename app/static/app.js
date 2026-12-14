@@ -5,8 +5,33 @@ function show(view){document.querySelectorAll('.view').forEach(x=>x.classList.ad
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderProjects(target,list){$(target).innerHTML=list.length?list.map(p=>`<button class="project-card" data-project="${p.id}"><div class="project-icon">▣</div><b>${esc(p.name)}</b><p>${esc(p.description||'Рабочее пространство проекта')}</p><small>${p.my_role==='owner'?'Владелец':'Участник'} · ${esc(p.owner_name||'ARCH')}</small></button>`).join(''):'<p class="muted">Пока нет проектов. Создайте первый проект или попросите коллегу добавить вас.</p>';$(target).querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>openProject(+b.dataset.project))}
 async function loadProjects(){projects=await api('/api/projects');$('#projectCount').textContent=projects.length;renderProjects('#recentProjects',projects.slice(0,4));renderProjects('#allProjects',projects)}
+
+async function loadDevTeamStatus(id){
+  const state=$('#devTeamState');
+  const info=$('#devTeamInfo');
+  if(!id){state.textContent='\u041f\u0440\u043e\u0435\u043a\u0442 \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u043d';info.textContent='';return}
+  state.textContent='\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u044f...';
+  state.className='dev-team-state';
+  info.textContent='\u041f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u0442\u0441\u044f \u0432\u043e\u0437\u043c\u043e\u0436\u043d\u043e\u0441\u0442\u044c \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f \u043f\u0440\u043e\u0435\u043a\u0442\u0430 ARCH.';
+  try{
+    const d=await api(`/api/projects/${id}/dev-team/status`);
+    if(d.ready===true){
+      state.textContent='\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043e \u00b7 READY';
+      state.className='dev-team-state ready';
+      info.textContent=`\u0421\u0435\u0440\u0432\u0438\u0441 DEV TEAM \u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d. \u041c\u043e\u0434\u0435\u043b\u044c: ${d.model||'\u043d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d\u0430'}.`;
+    }else{
+      state.textContent='\u0421\u0435\u0440\u0432\u0438\u0441 \u043d\u0435 \u0433\u043e\u0442\u043e\u0432';
+      state.className='dev-team-state unavailable';
+      info.textContent='DEV TEAM \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d, \u043d\u043e \u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d \u0438\u043b\u0438 \u043d\u0435 \u0433\u043e\u0442\u043e\u0432';
+    }
+  }catch(e){
+    state.textContent='\u041e\u0448\u0438\u0431\u043a\u0430';
+    state.className='dev-team-state unavailable';
+    info.textContent=e.message||'\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u0441\u0442\u0430\u0442\u0443\u0441 DEV TEAM.';
+  }
+}
 function openModal(){$('#modal').classList.remove('hidden')}
-async function openProject(id){activeProject=id;const d=await api(`/api/projects/${id}`);$('#projectName').textContent=d.project.name;$('#projectDescription').textContent=d.project.description||'Совместное рабочее пространство';$('#projectRole').textContent=d.project.owner_id===me.id?'Владелец':'Участник';renderFiles(d.files);renderMembers(d.members,d.project.owner_id);const chat=await api(`/api/projects/${id}/chat`);projectChatId=chat.id;renderMessages('#projectMessages',chat.messages);setProjectTab('chat');show('project')}
+async function openProject(id){activeProject=id;const d=await api(`/api/projects/${id}`);$('#projectName').textContent=d.project.name;$('#projectDescription').textContent=d.project.description||'Совместное рабочее пространство';$('#projectRole').textContent=d.project.owner_id===me.id?'Владелец':'Участник';renderFiles(d.files);renderMembers(d.members,d.project.owner_id);const chat=await api(`/api/projects/${id}/chat`);projectChatId=chat.id;renderMessages('#projectMessages',chat.messages);setProjectTab('chat');show('project');loadDevTeamStatus(id)}
 function renderMessages(sel,msgs){$(sel).innerHTML=msgs.map(m=>`<div class="message ${m.role==='user'?'user':'assistant'}"><div class="who">${m.role==='user'?esc(m.display_name||'Вы'):'ARCH AI'}</div>${esc(m.content)}</div>`).join('');$(sel).scrollTop=$(sel).scrollHeight}
 function renderFiles(files){$('#fileList').innerHTML=files.length?files.map(f=>`<div class="file-row"><div>▤ <b>${esc(f.original_name)}</b><small>${(f.size/1024).toFixed(1)} KB · ${esc(f.uploader)}</small></div><a href="/api/projects/${activeProject}/files/${f.id}" target="_blank">Скачать ↓</a></div>`).join(''):'<p class="muted">Файлов пока нет. Загрузите первый документ.</p>'}
 function renderMembers(members,owner){$('#memberList').innerHTML=members.map(m=>`<div class="member-row"><div><b>${esc(m.display_name)}</b><small>@${esc(m.username)}</small></div><span class="role-pill">${m.id===owner?'Владелец':'Участник'}</span></div>`).join('')}
@@ -44,4 +69,5 @@ $('#personalChatForm').onsubmit=e=>{e.preventDefault();send(e.target,`/api/chats
 $('#fileInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;const fd=new FormData();fd.append('file',file);try{await api(`/api/projects/${activeProject}/files`,{method:'POST',body:fd});const d=await api(`/api/projects/${activeProject}`);renderFiles(d.files);toast('Файл загружен')}catch(x){toast(x.message)}e.target.value=''};
 $('#addMemberForm').onsubmit=async e=>{e.preventDefault();const username=new FormData(e.target).get('username');try{await api(`/api/projects/${activeProject}/members`,{method:'POST',body:JSON.stringify({username})});const d=await api(`/api/projects/${activeProject}`);renderMembers(d.members,d.project.owner_id);e.target.reset();$('#memberMessage').textContent='Сотрудник добавлен в проект.'}catch(x){$('#memberMessage').textContent=x.message}};
 $('#createUserForm').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/users',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$('#adminMessage').textContent=`Аккаунт ${r.username} создан.`}catch(x){$('#adminMessage').textContent=x.message}};
+$('#devTeamRefresh').onclick=()=>loadDevTeamStatus(activeProject);
 boot();

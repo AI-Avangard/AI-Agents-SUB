@@ -1,0 +1,13 @@
+{
+  "agent_id": "progress_monitor",
+  "name": "Progress Monitor",
+  "role": "monitoring",
+  "group": "A",
+  "description": "Следит за статусами, тайм-аутами, зависшими подзадачами и ожиданием агентов; восстанавливает работу после перезапуска.",
+  "executor": "core",
+  "core": true,
+  "dispatchable": false,
+  "timeout": 60,
+  "max_retries": 0,
+  "version": "0.1.0"
+}

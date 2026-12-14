@@ -1,0 +1,24 @@
+{
+  "agent_id": "project_context",
+  "name": "Project Context Agent",
+  "role": "project_context",
+  "group": "B",
+  "description": "Собирает фактические сведения о проекте ARCH: описание, участники, файлы и текст документов (TXT, MD, CSV, JSON, DOCX, PDF, XLSX). Не использует модель — только инструменты.",
+  "executor": "project_context",
+  "tools": [
+    "read_project_metadata",
+    "read_project_documents"
+  ],
+  "permissions": [
+    "project:read"
+  ],
+  "capabilities": [
+    "project_overview",
+    "document_reading"
+  ],
+  "planner_visible": true,
+  "timeout": 180,
+  "max_retries": 1,
+  "max_concurrent": 2,
+  "version": "0.1.0"
+}

@@ -9,6 +9,20 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel, Field
 from app.learning_integration import create_learning_router, start_learning_runtime, stop_learning_runtime
+from app.dev_team_client import (
+    DevTeamClient,
+    DevTeamError,
+    DevTeamConfigurationError,
+    DevTeamAuthenticationError,
+    DevTeamUnavailableError,
+)
+try:
+    from app.agent_core_integration import (create_agent_core_router, start_agent_core_runtime,
+                                            stop_agent_core_runtime)
+except Exception as _agent_core_import_error:  # ARCH работает и без ядра агентов
+    import logging as _logging
+    _logging.getLogger("arch.agent_core").exception("ARCH Agent Core не загружен: %s", _agent_core_import_error)
+    create_agent_core_router = start_agent_core_runtime = stop_agent_core_runtime = None
 
 BASE = Path(__file__).resolve().parent.parent
 from dotenv import load_dotenv
@@ -111,6 +125,8 @@ def require_project(c, project_id, user_id):
     return row
 
 app.include_router(create_learning_router(current_user))
+if create_agent_core_router is not None:
+    app.include_router(create_agent_core_router(current_user))
 
 class LoginBody(BaseModel):
     username: str
@@ -133,9 +149,13 @@ class MessageBody(BaseModel):
 def startup():
     init_db()
     app.state.learning_runtime = start_learning_runtime()
+    app.state.agent_core_runtime = (start_agent_core_runtime(DB, UPLOADS, DATA)
+                                    if start_agent_core_runtime is not None else None)
 
 @app.on_event("shutdown")
 def shutdown():
+    if stop_agent_core_runtime is not None:
+        stop_agent_core_runtime(getattr(app.state, "agent_core_runtime", None))
     stop_learning_runtime(getattr(app.state, "learning_runtime", None))
 
 @app.get("/", response_class=HTMLResponse)
@@ -214,6 +234,32 @@ def project_detail(project_id:int,user=Depends(current_user)):
         files=c.execute("""SELECT f.id,f.original_name,f.size,f.uploaded_at,u.display_name uploader
           FROM project_files f JOIN users u ON u.id=f.uploader_id WHERE f.project_id=? ORDER BY f.uploaded_at DESC""",(project_id,)).fetchall()
     return {"project":dict(p),"members":[dict(x) for x in members],"files":[dict(x) for x in files]}
+
+
+@app.get("/api/projects/{project_id}/dev-team/status")
+def dev_team_status(project_id: int, user=Depends(current_user)):
+    # Project membership is checked before contacting the internal service.
+    with db() as c:
+        require_project(c, project_id, user["id"])
+
+    try:
+        health = DevTeamClient().health()
+    except DevTeamConfigurationError:
+        raise HTTPException(503, "Интеграция DEV TEAM не настроена")
+    except DevTeamAuthenticationError:
+        raise HTTPException(503, "Внутренняя авторизация DEV TEAM не прошла")
+    except DevTeamUnavailableError:
+        raise HTTPException(503, "Сервис DEV TEAM временно недоступен")
+    except DevTeamError:
+        raise HTTPException(502, "Некорректный ответ DEV TEAM")
+
+    ready = health.get("ready") is True
+    return {
+        "service": "DEV TEAM",
+        "status": "ready" if ready else "not_ready",
+        "ready": ready,
+        "model": health.get("model"),
+    }
 
 @app.post("/api/projects/{project_id}/members")
 def add_member(project_id:int, body:MemberAdd,user=Depends(current_user)):
