@@ -529,6 +529,17 @@ class OutputLimitTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_max_code_chunks_default_and_env(self):
+        from agent_core.config import load_settings
+        root = Path(tempfile.mkdtemp(prefix="agent_core_cfg_"))
+        try:
+            # 30 частей хватает, чтобы целиком разобрать папку размера agent_core (≈20 частей)
+            self.assertEqual(load_settings(root, {}).max_code_chunks, 30)
+            self.assertEqual(load_settings(root, {"ARCH_AGENT_MAX_CODE_CHUNKS": "12"}).max_code_chunks, 12)
+            self.assertEqual(load_settings(root, {"ARCH_AGENT_MAX_CODE_CHUNKS": "999"}).max_code_chunks, 50)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
 
 class SecurityEchoTests(unittest.TestCase):
     # Реальные предупреждения Qwen из живых прогонов ревью кода агентов

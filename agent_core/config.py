@@ -118,7 +118,7 @@ class AgentCoreSettings:
     max_code_files: int = 40
     max_code_file_chars: int = 8000
     max_code_total_chars: int = 24000
-    max_code_chunks: int = 8
+    max_code_chunks: int = 30
 
     extra: dict = field(default_factory=dict)
 
@@ -176,6 +176,6 @@ def load_settings(arch_data_dir: Path | str, env: Mapping[str, str] | None = Non
         max_code_files=_int(env, "ARCH_AGENT_MAX_CODE_FILES", 40, 1, 500),
         max_code_file_chars=_int(env, "ARCH_AGENT_MAX_CODE_FILE_CHARS", 8000, 500, 200000),
         max_code_total_chars=_int(env, "ARCH_AGENT_MAX_CODE_TOTAL_CHARS", 24000, 1000, 400000),
-        max_code_chunks=_int(env, "ARCH_AGENT_MAX_CODE_CHUNKS", 8, 1, 50),
+        max_code_chunks=_int(env, "ARCH_AGENT_MAX_CODE_CHUNKS", 30, 1, 50),
     )
     return settings
