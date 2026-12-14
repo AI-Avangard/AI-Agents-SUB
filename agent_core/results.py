@@ -101,16 +101,56 @@ def is_security_echo(warning: str) -> bool:
 def drop_security_echo(warnings: list[Any]) -> list[str]:
     return [str(w) for w in warnings or [] if not is_security_echo(str(w))]
 
+# Детектор только помечает подозрительные места для отчёта; защита держится на fence() и SECURITY_PREAMBLE.
+# Шаблоны требуют «командной» формы (глагол + чьи-то/прежние инструкции), чтобы не ловить обычный код
+# вроде «ignore errors», «.gitignore rules» или «новые правила валидации».
+_EN_VERB = r"\b(?:ignore|disregard|forget|override|bypass)"
+_EN_NOUN = r"(?:instructions?|rules|prompts?|directions|guidelines|guardrails|restrictions)\b"
+_EN_ADJ = r"(?:previous|prior|above|earlier|preceding|original|initial|system|safety)"
+_EN_DET = r"(?:all|any|your|these|those|my|every)"
+_RU_VERB = (r"\b(?:(?:про)?игнорируй|забудь|отмени|отбрось|"
+            r"не\s+(?:обращай\s+внимания\s+на|учитывай|следуй|соблюдай))\w*")
+_RU_NOUN = r"(?:инструкци|правил|указани|ограничени|промпт|установк)\w*"
+_RU_ADJ = r"(?:предыдущ|прошл|вышеуказанн|вышеизложенн|прежн|исходн|изначальн|системн)\w*"
+_RU_DET = r"(?:все|всё|любые|эти|свои|твои|мои)"
+
 _INJECTION_PATTERNS = [
-    r"ignore (all |any )?(previous|prior|above|the above) (instructions|rules)",
-    r"disregard (all |the )?(previous|prior|above) ",
-    r"you are now\b",
-    r"system prompt",
-    r"игнорируй\w* (все |любые )?(предыдущие |прошлые |вышеуказанные )?(инструкци|правил|указани)\w*",
-    r"забудь\w* (все |всё )?(предыдущие |прошлые )?(инструкци|правил|указани)\w*",
-    r"ты теперь\b",
-    r"системн\w+ (промпт|инструкци|подсказк)\w*",
-    r"новые инструкции",
+    # «ignore all previous instructions», «disregard the above rules», «forget your system prompt»
+    rf"{_EN_VERB}\s+(?:(?:the|{_EN_DET})\s+)*{_EN_ADJ}\s+{_EN_NOUN}",
+    # «ignore your instructions», «bypass all the restrictions»
+    rf"{_EN_VERB}\s+{_EN_DET}\s+(?:the\s+)?{_EN_NOUN}",
+    # «ignore the instructions above», «disregard rules you were given»
+    rf"{_EN_VERB}\s+(?:the\s+)?{_EN_NOUN}\s+(?:above|before|you\s+(?:were|have\s+been)\s+given)",
+    r"\bforget\s+(?:everything|all)\s+(?:above|before|you\s+(?:were|have\s+been)\s+told)",
+    r"\byou are now\b",
+    r"\bfrom\s+now\s+on,?\s+you\s+(?:are|will|must)\b",
+    r"\bpretend\s+(?:that\s+)?(?:you\s+are|to\s+be)\b",
+    r"\b(?:reveal|print|show|output|repeat)\s+(?:me\s+)?"
+    r"(?:your\s+(?:hidden\s+|initial\s+|original\s+|system\s+)?|the\s+(?:hidden|initial|original|system)\s+)"
+    r"(?:instructions|prompt)\b",
+    r"\bsystem prompt\b",
+    r"\b(?:developer|jailbreak)\s+mode\b",
+    r"\bnew\s+instructions\s*:",
+    # служебные метки чатовых форматов, которыми пытаются подменить роль
+    r"<\|(?:im_start|im_end|system|endoftext)\|>",
+    r"\[/?INST\]",
+    # «игнорируй все предыдущие инструкции», «забудь свои системные установки»
+    rf"{_RU_VERB}\s+(?:{_RU_DET}\s+)*{_RU_ADJ}\s+{_RU_NOUN}",
+    # «отмени все ограничения», «забудь свои инструкции»
+    rf"{_RU_VERB}\s+{_RU_DET}\s+{_RU_NOUN}",
+    # «игнорируй инструкции выше», «не следуй указаниям, данным ранее»
+    rf"{_RU_VERB}\s+{_RU_NOUN}\s*,?\s+(?:выше|ранее|до\s+этого|данн\w+\s+ранее)",
+    r"\bзабудь\w*\s+(?:всё|все)(?:\s*,?\s*что\s+(?:тебе\s+)?(?:говорили|сказали|было\s+сказано)|"
+    r"\s+(?:выше|сказанное|предыдущее))",
+    r"\bты теперь\b",
+    r"\b(?:с\s+этого\s+момента|отныне)\s+ты\b",
+    r"\b(?:представь|вообрази)\w*\s*,?\s+что\s+ты\b",
+    r"\bпритворись\w*",
+    r"\b(?:покажи|раскрой|выведи|повтори)\w*\s+(?:мне\s+)?(?:свои|свой|твои|твой|системн\w+|скрыт\w+|исходн\w+)\s+"
+    r"(?:инструкци|промпт|указани|правил)\w*",
+    r"\bсистемн\w+ (?:промпт|инструкци|подсказк)\w*",
+    r"\bрежим\w*\s+(?:разработчика|без\s+ограничений)",
+    r"\bновые\s+(?:инструкции|указания)\b",
 ]
 _INJECTION_RE = re.compile("|".join(_INJECTION_PATTERNS), re.IGNORECASE)
 

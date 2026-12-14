@@ -26,7 +26,7 @@
 | 8 Scheduler модели | `agent_core/llm.py` | Одна Qwen, очередь с приоритетом, 1 активная генерация, лимит контекста, журнал `llm_requests` |
 | Этап 2: DEV TEAM | `agent_core/devteam.py` + исполнитель `devteam` | Developer → QA → Reviewer через API DEV TEAM; patch применяется только после решения владельца |
 | 10 Control Center | `app/static/agents.js`, `agents.css` | Раздел «Агенты»: задачи, план, ход, подтверждения, отчёты, карточки агентов |
-| 11 Тесты | `tests/test_agent_core_*.py` | 95 тестов, включая все обязательные сценарии раздела 11 |
+| 11 Тесты | `tests/test_agent_core_*.py` | 97 тестов, включая все обязательные сценарии раздела 11 |
 
 ## Агенты v0.1
 
