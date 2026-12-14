@@ -17,8 +17,8 @@ from typing import Any, Callable
 from agent_core.devteam import DevTeamConflict, DevTeamNotConfigured, DevTeamUnavailable, run_tag
 from agent_core.llm import LLMBadResponse, LLMTimeout, LLMUnavailable
 from agent_core.registry import AgentPassport
-from agent_core.results import (SECURITY_PREAMBLE, RESULT_SCHEMA, detect_injection, evidence, fence,
-                                make_result)
+from agent_core.results import (SECURITY_PREAMBLE, RESULT_SCHEMA, detect_injection, drop_security_echo, evidence,
+                                fence, make_result)
 from agent_core.schema import validate
 from agent_core.tools import ToolContext
 from agent_core.util import truncate
@@ -223,7 +223,9 @@ class LLMAgentExecutor(BaseExecutor):
         errors = validate(data, schema)
         if errors:
             raise LLMBadResponse("Ответ модели не соответствует схеме: " + "; ".join(errors[:5]))
-        warnings = [str(w) for w in data.get("warnings") or []]
+        if isinstance(data.get("warnings"), list):
+            data["warnings"] = drop_security_echo(data["warnings"])
+        warnings = list(data.get("warnings") or [])
         if injections:
             warnings.append("В данных обнаружен текст, похожий на инструкции для модели "
                             f"({', '.join(injections[:3])}); он обработан как данные и не выполнялся.")
