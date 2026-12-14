@@ -131,6 +131,13 @@ class CodebaseUnitTests(unittest.TestCase):
         self.assertEqual((parsed["framework"], parsed["total"], parsed["passed"], parsed["failed"]),
                          ("pytest", 10, 7, 1))
         self.assertEqual(parsed["failing_tests"], ["tests/test_a.py::test_x"])
+        # pytest -q печатает итог без рамки из «=»
+        quiet = codebase.parse_test_output("........ [ 93%]\n.....   [100%]\n77 passed in 17.84s\n")
+        self.assertEqual((quiet["framework"], quiet["total"], quiet["passed"], quiet["failed"]), ("pytest", 77, 77, 0))
+        quiet = codebase.parse_test_output("F....\nFAILED tests/test_b.py::test_y - x\n"
+                                           "1 failed, 4 passed, 3 warnings in 1.20s\n")
+        self.assertEqual((quiet["total"], quiet["passed"], quiet["failed"]), (5, 4, 1))
+        self.assertEqual(quiet["failing_tests"], ["tests/test_b.py::test_y"])
 
     def test_tests_run_without_secret_environment(self):
         with mock.patch.dict(os.environ, {"ARCH_DEV_TEAM_INTERNAL_TOKEN": SECRET, "MY_PASSWORD": SECRET}):

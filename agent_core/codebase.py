@@ -313,7 +313,9 @@ def read_files(root: Path, tree: dict[str, Any], *, max_files: int, max_file_cha
 # ---------------------------------------------------------------------- тесты
 _UNITTEST_RAN = re.compile(r"^Ran (\d+) tests? in ([\d.]+)s", re.MULTILINE)
 _UNITTEST_FAILED = re.compile(r"^FAILED \(([^)]*)\)", re.MULTILINE)
-_PYTEST_SUMMARY = re.compile(r"=+ (.*?(?:passed|failed|error|errors|skipped|no tests ran).*?) in [\d.]+s", re.IGNORECASE)
+# Итоговая строка pytest: «===== 3 passed in 0.1s =====», а с -q — просто «77 passed in 17.84s»
+_PYTEST_SUMMARY = re.compile(r"^(?:=+ )?((?:\d+ (?:passed|failed|errors?|skipped|deselected|xfailed|xpassed|warnings?)"
+                             r"|no tests ran)[^\n]*?) in [\d.]+s", re.IGNORECASE | re.MULTILINE)
 
 
 def parse_test_output(output: str) -> dict[str, Any]:
