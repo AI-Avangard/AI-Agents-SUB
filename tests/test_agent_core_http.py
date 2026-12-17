@@ -194,7 +194,7 @@ class AgentCoreHttpTests(unittest.TestCase):
         self.assertEqual(admin.patch(f"{self.base}/api/agent-core/agents/analyst", json={"enabled": False}).status_code, 200)
         self.assertEqual(admin.patch(f"{self.base}/api/agent-core/agents/analyst", json={"enabled": True}).status_code, 200)
         agents = architect.get(f"{self.base}/api/agent-core/agents").json()
-        self.assertEqual(len(agents), 14)  # 10 базовых + 4 агента разработки и тестирования
+        self.assertEqual(len(agents), 15)  # 10 базовых + 5 агентов разработки и тестирования
 
         # Ollama получила num_ctx и JSON-схему; документ пришёл в блоке недоверенных данных
         self.assertTrue(all(req["options"]["num_ctx"] >= 2048 and req["format"] for req in self.ollama.requests))

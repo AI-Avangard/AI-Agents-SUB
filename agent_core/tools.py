@@ -340,6 +340,63 @@ def _run_tests(gw: ToolGateway, ctx: ToolContext, params: dict[str, Any]) -> dic
     return result
 
 
+# ---------------------------------------------------------------------- агент «Разработчик»
+def _owned_dev_run(gw: ToolGateway, ctx: ToolContext, run_id: str) -> dict[str, Any]:
+    from agent_core import developer
+    try:
+        run = developer.load_run(gw.settings, run_id)
+    except developer.DeveloperError as exc:
+        raise ToolParamsInvalid(str(exc)) from None
+    if run is None:
+        raise ToolError(f"Запуск {run_id} не найден")
+    if run.get("project_id") != int(ctx.project_id) or run.get("task_id") != ctx.task_id:
+        raise ToolPermissionDenied("Запуск агента «Разработчик» относится к другой задаче")
+    return run
+
+
+def _developer_start(gw: ToolGateway, ctx: ToolContext, params: dict[str, Any]) -> dict[str, Any]:
+    from agent_core import developer
+    if ctx.subtask_id is None:
+        raise ToolError("Запуск агента «Разработчик» возможен только из подзадачи")
+    run_id = developer.run_id_for(ctx.subtask_id)
+    existing = developer.load_run(gw.settings, run_id)
+    if existing is not None:
+        _owned_dev_run(gw, ctx, run_id)
+    run = developer.start_run(gw.settings, _workspace(gw, ctx), run_id=run_id, task_id=ctx.task_id,
+                              subtask_id=ctx.subtask_id, project_id=ctx.project_id, prompt=params["prompt"])
+    keys = ("run_id", "branch", "base_branch", "base_commit", "model", "adopted", "repo_dirty_at_start")
+    return {k: run.get(k) for k in keys}
+
+
+def _developer_get_run(gw: ToolGateway, ctx: ToolContext, params: dict[str, Any]) -> dict[str, Any]:
+    from agent_core import developer
+    _owned_dev_run(gw, ctx, params["run_id"])
+    status = developer.run_status(gw.settings, params["run_id"])
+    status["run"] = {k: status["run"].get(k) for k in ("run_id", "branch", "base_branch", "status", "started_at")}
+    return status
+
+
+def _developer_finish(gw: ToolGateway, ctx: ToolContext, params: dict[str, Any]) -> dict[str, Any]:
+    from agent_core import developer
+    _owned_dev_run(gw, ctx, params["run_id"])
+    data = developer.finish_run(gw.settings, params["run_id"], _workspace(gw, ctx))
+    data["diff"] = redactor.text(data["diff"])
+    data["tests"]["output"] = redactor.text(data["tests"]["output"])
+    return data
+
+
+def _developer_merge(gw: ToolGateway, ctx: ToolContext, params: dict[str, Any]) -> dict[str, Any]:
+    from agent_core import developer
+    _owned_dev_run(gw, ctx, params["run_id"])
+    return developer.merge_run(gw.settings, params["run_id"])
+
+
+def _developer_discard(gw: ToolGateway, ctx: ToolContext, params: dict[str, Any]) -> dict[str, Any]:
+    from agent_core import developer
+    _owned_dev_run(gw, ctx, params["run_id"])
+    return developer.discard_run(gw.settings, params["run_id"])
+
+
 RUN_ID = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{6,64}$"}
 
 
@@ -391,6 +448,20 @@ def builtin_tools() -> list[ToolSpec]:
                       "split_files": {"type": "boolean"}}, []), _read_code_files),
         ToolSpec("run_tests", "Запуск тестов проекта командой из настроек администратора (без секретов окружения)",
                  "tests:run", "external", 1900, obj({}, []), _run_tests),
+        ToolSpec("developer_start", "Запуск агента «Разработчик» (Claude) в отдельной рабочей копии проекта",
+                 "code:write_branch", "external", 600,
+                 obj({"prompt": {"type": "string", "minLength": 10, "maxLength": 60000}}, ["prompt"]),
+                 _developer_start),
+        ToolSpec("developer_get_run", "Состояние запуска агента «Разработчик»", "code:read", "read", 30,
+                 obj({"run_id": RUN_ID}, ["run_id"]), _developer_get_run),
+        ToolSpec("developer_finish", "Фиксация изменений агента в его ветке, diff и прогон тестов в рабочей копии",
+                 "code:write_branch", "write", 1950, obj({"run_id": RUN_ID}, ["run_id"]), _developer_finish),
+        ToolSpec("developer_merge", "Слияние ветки агента «Разработчик» в репозиторий (после решения человека)",
+                 "code:merge", "risky", 600, obj({"run_id": RUN_ID}, ["run_id"]), _developer_merge,
+                 requires_approval="APPROVED"),
+        ToolSpec("developer_discard", "Отказ от изменений агента «Разработчик» (после решения человека)",
+                 "code:merge", "risky", 300, obj({"run_id": RUN_ID}, ["run_id"]), _developer_discard,
+                 requires_approval="REJECTED"),
     ]
 
 

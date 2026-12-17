@@ -1,0 +1,34 @@
+{
+  "agent_id": "developer",
+  "name": "Разработчик (Claude)",
+  "role": "code_change",
+  "group": "D",
+  "description": "Самостоятельно вносит изменения в код проекта: читает код, пишет и правит файлы и тесты, запускает тесты и исправляет ошибки, пока они не пройдут. Работает в отдельной ветке (git worktree) на модели Claude; основной репозиторий меняется только после подтверждения владельца проекта. Назначай этот этап, когда задача требует изменить, исправить или добавить код; одного такого этапа обычно достаточно на всю задачу. Код проекта отправляется в облако Anthropic.",
+  "executor": "developer",
+  "tools": [
+    "developer_start",
+    "developer_get_run",
+    "developer_finish",
+    "developer_merge",
+    "developer_discard",
+    "create_report"
+  ],
+  "permissions": [
+    "code:read",
+    "code:write_branch",
+    "code:merge",
+    "artifacts:write"
+  ],
+  "capabilities": [
+    "code_change",
+    "testing"
+  ],
+  "planner_visible": true,
+  "allowed_project_roles": [
+    "owner"
+  ],
+  "timeout": 1900,
+  "max_retries": 1,
+  "max_concurrent": 1,
+  "version": "0.1.0"
+}

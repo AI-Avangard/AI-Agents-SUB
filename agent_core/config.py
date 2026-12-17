@@ -120,6 +120,16 @@ class AgentCoreSettings:
     max_code_total_chars: int = 24000
     max_code_chunks: int = 30
 
+    # Агент «Разработчик» (Claude Agent SDK в отдельном окружении, работает в git worktree)
+    developer_python: Path | None = None  # python окружения с claude-agent-sdk
+    developer_provider: str = "anthropic"  # anthropic (облако, платно) | ollama (локально, бесплатно)
+    developer_model: str = "claude-opus-5-5"
+    developer_effort: str = "high"
+    developer_max_turns: int = 80
+    developer_max_budget_usd: float = 5.0
+    developer_timeout: float = 3600.0
+    developer_poll_interval: float = 15.0
+
     extra: dict = field(default_factory=dict)
 
     @property
@@ -129,6 +139,11 @@ class AgentCoreSettings:
     @property
     def artifacts_dir(self) -> Path:
         return self.data_dir / "artifacts"
+
+    @property
+    def developer_dir(self) -> Path:
+        """Запуски агента «Разработчик»: журналы, результаты и рабочие копии (worktree)."""
+        return self.data_dir / "developer"
 
 
 def load_settings(arch_data_dir: Path | str, env: Mapping[str, str] | None = None) -> AgentCoreSettings:
@@ -141,6 +156,11 @@ def load_settings(arch_data_dir: Path | str, env: Mapping[str, str] | None = Non
     ollama_url = _get(env, "ARCH_AGENT_OLLAMA_URL", "") or _get(env, "ARCH_OLLAMA_URL", "http://127.0.0.1:11434")
     plan_approval = _get(env, "ARCH_AGENT_PLAN_APPROVAL", "risky").lower()
     result_approval = _get(env, "ARCH_AGENT_RESULT_APPROVAL", "risky").lower()
+    developer_effort = _get(env, "ARCH_AGENT_DEVELOPER_EFFORT", "high").lower()
+    developer_provider = _get(env, "ARCH_AGENT_DEVELOPER_PROVIDER", "anthropic").lower()
+    if developer_provider not in DEVELOPER_PROVIDERS:
+        developer_provider = "anthropic"
+    default_dev_model = "qwen3-coder:30b" if developer_provider == "ollama" else "claude-opus-5-5"
 
     settings = AgentCoreSettings(
         data_dir=data_dir,
@@ -177,5 +197,31 @@ def load_settings(arch_data_dir: Path | str, env: Mapping[str, str] | None = Non
         max_code_file_chars=_int(env, "ARCH_AGENT_MAX_CODE_FILE_CHARS", 8000, 500, 200000),
         max_code_total_chars=_int(env, "ARCH_AGENT_MAX_CODE_TOTAL_CHARS", 24000, 1000, 400000),
         max_code_chunks=_int(env, "ARCH_AGENT_MAX_CODE_CHUNKS", 30, 1, 50),
+        developer_python=_developer_python(env, base),
+        developer_provider=developer_provider,
+        developer_model=_get(env, "ARCH_AGENT_DEVELOPER_MODEL", default_dev_model),
+        developer_effort=developer_effort if developer_effort in EFFORT_LEVELS else "high",
+        developer_max_turns=_int(env, "ARCH_AGENT_DEVELOPER_MAX_TURNS", 80, 1, 500),
+        developer_max_budget_usd=_float(env, "ARCH_AGENT_DEVELOPER_MAX_BUDGET_USD", 5.0, 0.1, 500),
+        developer_timeout=_float(env, "ARCH_AGENT_DEVELOPER_TIMEOUT_SECONDS", 3600, 60, 86400),
+        developer_poll_interval=_float(env, "ARCH_AGENT_DEVELOPER_POLL_SECONDS", 15, 0, 600),
     )
     return settings
+
+
+EFFORT_LEVELS = {"low", "medium", "high", "xhigh", "max"}
+
+
+DEVELOPER_PROVIDERS = ("anthropic", "ollama")
+
+
+def _developer_python(env: Mapping[str, str], arch_data_dir: Path) -> Path | None:
+    """Python окружения с claude-agent-sdk. По умолчанию data/developer/venv (отдельно от окружения ARCH,
+    чтобы зависимости SDK не конфликтовали с FastAPI)."""
+    raw = _get(env, "ARCH_AGENT_DEVELOPER_PYTHON", "")
+    if raw:
+        path = Path(raw.strip('"')).expanduser()
+    else:
+        venv = arch_data_dir / "developer" / "venv"
+        path = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    return path if path.is_absolute() else (arch_data_dir / path).resolve()

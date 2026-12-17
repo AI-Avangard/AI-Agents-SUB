@@ -20,7 +20,7 @@
     SKIPPED: 'Пропущена', IDLE: 'Свободен', ERROR: 'Ошибка', DISABLED: 'Отключён', APPROVED: 'Подтверждено',
     REJECTED: 'Отклонено', EXPIRED: 'Неактуально',
   };
-  const KIND = { plan: 'План', result: 'Результат', patch: 'Изменения кода', action: 'Действие' };
+  const KIND = { plan: 'План', result: 'Результат', patch: 'Изменения кода', merge: 'Изменения кода', action: 'Действие' };
   const EVIDENCE = { model_claim: 'утверждение модели', tool_result: 'инструмент', action: 'действие', independent_check: 'проверка' };
   const pill = (s, label) => `<span class="ac-pill ${CLS[s] || 'idle'}">${h(label || LABEL[s] || s)}</span>`;
 
@@ -138,6 +138,12 @@
     let body = '';
     if (a.kind === 'plan' && det.subtasks) body = '<ol>' + det.subtasks.map((s) => `<li>${h(s.title)} <small>(${h(s.role)})</small></li>`).join('') + '</ol>';
     if (a.kind === 'patch') body = `<p>QA: <b>${h(det.qa_status || '—')}</b> · Reviewer: <b>${h(det.review_status || '—')}</b>. ${h(det.note || '')}</p>` + (det.artifact_id ? `<a href="/api/agent-core/tasks/${h(taskId)}/artifacts/${h(det.artifact_id)}" target="_blank">Отчёт DEV TEAM ↓</a>` : '');
+    if (a.kind === 'merge') {
+      const files = (det.files || []).map((f) => `<li><code>${h(f.status)}</code> ${h(f.path)}</li>`).join('');
+      body = `<p>Ветка <code>${h(det.branch || '')}</code> · тесты ARCH: <b>${det.tests_passed ? 'прошли' : 'НЕ прошли'}</b>. ${h(det.note || '')}</p>`
+        + (files ? `<ul class="ac-files">${files}</ul>` : '')
+        + (det.artifact_id ? `<a href="/api/agent-core/tasks/${h(taskId)}/artifacts/${h(det.artifact_id)}" target="_blank">Отчёт и diff ↓</a>` : '');
+    }
     if (a.kind === 'result' && det.artifact_id) body = `<a href="/api/agent-core/tasks/${h(taskId)}/artifacts/${h(det.artifact_id)}" target="_blank">Итоговый отчёт ↓</a>`;
     const actions = a.status === 'PENDING'
       ? (a.can_decide
